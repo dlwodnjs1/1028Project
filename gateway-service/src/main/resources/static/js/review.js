@@ -1,0 +1,121 @@
+let reviewModal;
+
+document.addEventListener('DOMContentLoaded', function() {
+    reviewModal = new bootstrap.Modal(document.getElementById('reviewModal'));
+    loadReviews();
+});
+
+// 리뷰 목록 불러오기
+async function loadReviews() {
+    try {
+        const response = await fetch('/api/reviews');
+        const reviews = await response.json();
+
+        const tbody = document.getElementById('reviewTableBody');
+        tbody.innerHTML = '';
+
+        reviews.forEach(review => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${review.id}</td>
+                <td>${review.movieId}</td>
+                <td>${review.userId}</td>
+                <td>${'⭐'.repeat(review.rating)}</td>
+                <td>${review.comment}</td>
+                <td>
+                    <button class="btn btn-sm btn-primary" onclick="editReview(${review.id})">수정</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteReview(${review.id})">삭제</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    } catch (error) {
+        console.error('리뷰 목록을 불러오는데 실패했습니다:', error);
+        alert('리뷰 목록을 불러오는데 실패했습니다.');
+    }
+}
+
+// 리뷰 추가 모달 표시
+function showAddReviewModal() {
+    document.getElementById('modalTitle').textContent = '리뷰 추가';
+    document.getElementById('reviewForm').reset();
+    document.getElementById('reviewId').value = '';
+    reviewModal.show();
+}
+
+// 리뷰 수정 모달 표시
+async function editReview(id) {
+    try {
+        const response = await fetch(`/api/reviews/${id}`);
+        const review = await response.json();
+
+        document.getElementById('modalTitle').textContent = '리뷰 수정';
+        document.getElementById('reviewId').value = review.id;
+        document.getElementById('movieId').value = review.movieId;
+        document.getElementById('userId').value = review.userId;
+        document.getElementById('rating').value = review.rating;
+        document.getElementById('comment').value = review.comment;
+
+        reviewModal.show();
+    } catch (error) {
+        console.error('리뷰 정보를 불러오는데 실패했습니다:', error);
+        alert('리뷰 정보를 불러오는데 실패했습니다.');
+    }
+}
+
+// 리뷰 저장 (등록/수정 공통)
+async function saveReview() {
+    const id         = document.getElementById('reviewId').value;
+    const movieTitle = document.getElementById('movieTitle').value.trim();
+    const userName   = document.getElementById('userName').value.trim();
+    const rating     = document.getElementById('rating').value;
+    const comment    = document.getElementById('comment').value.trim();
+
+    if (!movieTitle) return alert('영화 제목을 입력하세요.');
+    if (!userName)   return alert('유저 이름을 입력하세요.');
+    if (!rating)     return alert('평점을 선택하세요.');
+
+    const review = { movieTitle, userName, rating: Number(rating), comment };
+
+    const url = id ? `/api/reviews/${id}` : '/api/reviews';
+    const method = id ? 'PUT' : 'POST';
+
+    const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(review)
+    });
+
+    if (!response.ok) {
+        alert('저장 실패');
+        return;
+    }
+
+    bootstrap.Modal.getInstance(document.getElementById('reviewModal')).hide();
+    await loadReviews();
+    alert('저장되었습니다.');
+}
+
+
+// 리뷰 삭제
+async function deleteReview(id) {
+    if (!confirm('정말 삭제하시겠습니까?')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/reviews/${id}`, {
+            method: 'DELETE'
+        });
+
+        if (!response.ok) {
+            throw new Error('삭제에 실패했습니다.');
+        }
+
+        loadReviews();
+        alert('삭제되었습니다.');
+    } catch (error) {
+        console.error('삭제에 실패했습니다:', error);
+        alert('삭제에 실패했습니다.');
+    }
+}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>게이트웨이 서비스 - MSA 프로젝트</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f9f9f9;
+        }
+        .navbar-brand {
+            font-weight: bold;
+        }
+        .nav-link {
+            color: #333;
+        }
+        .nav-link:hover {
+            color: #0d6efd;
+        }
+        .content {
+            padding: 40px;
+            text-align: center;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .service-card {
+            margin-top: 30px;
+        }
+        .lead {
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+<!-- 상단 네비게이션 -->
+<nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" href="/">Gateway Service</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/movies">영화 서비스</a></li>
+                <li class="nav-item"><a class="nav-link" href="/reviews">리뷰 서비스</a></li>
+            </ul>
+
+            <ul class="navbar-nav">
+                <li class="nav-item" id="loginNav"><a class="nav-link" href="/login">로그인</a></li>
+                <li class="nav-item" id="registerNav"><a class="nav-link" href="/register">회원가입</a></li>
+                <li class="nav-item d-none" id="userNav">
+                    <span class="nav-link fw-bold" id="username"></span>
+                </li>
+                <li class="nav-item d-none" id="logoutNav">
+                    <a class="nav-link" href="#" id="logoutBtn">로그아웃</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- 본문 -->
+<div class="content container">
+    <h1 class="mb-4">🎬 MSA 프로젝트 게이트웨이</h1>
+    <p class="lead">이곳은 영화 서비스와 리뷰 서비스로 이동할 수 있는 <strong>중앙 게이트웨이</strong>입니다.</p>
+
+    <div class="row justify-content-center service-card">
+        <!-- 영화 서비스 카드 -->
+        <div class="col-md-4">
+            <div class="card p-4 text-center">
+                <h5>🎥 영화 서비스</h5>
+                <p>영화 목록, 상세정보 및 등록/수정 관리</p>
+                <a href="/movies" class="btn btn-primary btn-sm">이동</a>
+            </div>
+        </div>
+
+        <!-- 리뷰 서비스 카드 -->
+        <div class="col-md-4">
+            <div class="card p-4 text-center">
+                <h5>💬 리뷰 서비스</h5>
+                <p>사용자 리뷰 작성 및 관리</p>
+                <a href="/reviews" class="btn btn-success btn-sm">이동</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 스크립트 -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // 로그인 상태 확인
+    function checkLoginStatus() {
+        const token = localStorage.getItem('token');
+        const username = localStorage.getItem('username');
+
+        if (token && username) {
+            document.getElementById('loginNav').classList.add('d-none');
+            document.getElementById('registerNav').classList.add('d-none');
+            document.getElementById('userNav').classList.remove('d-none');
+            document.getElementById('logoutNav').classList.remove('d-none');
+            document.getElementById('username').textContent = username;
+        } else {
+            document.getElementById('loginNav').classList.remove('d-none');
+            document.getElementById('registerNav').classList.remove('d-none');
+            document.getElementById('userNav').classList.add('d-none');
+            document.getElementById('logoutNav').classList.add('d-none');
+        }
+    }
+
+    // 로그아웃 처리
+    document.getElementById('logoutBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        localStorage.removeItem('username');
+        window.location.href = '/login';
+    });
+
+    document.addEventListener('DOMContentLoaded', checkLoginStatus);
+</script>
+</body>
+</html>
